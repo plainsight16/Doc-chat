@@ -1,11 +1,6 @@
 import chromadb
-import chromadb.utils.embedding_functions as embedding_functions
-from chromadb.api.types import EmbeddingFunction, QueryResult
+from chromadb.api.types import QueryResult
 from embedding import SentenceTransformerEmbeddingFunction
-from dotenv import load_dotenv, find_dotenv
-import os
-
-_ = load_dotenv(find_dotenv())
 
 
 class VectorDB():
