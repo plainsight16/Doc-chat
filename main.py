@@ -1,5 +1,5 @@
-from vector_db import createVectorDb
-from embedding import SentenceTransformerEmbeddingFunction
+from vector_db import VectorDB
+
 # from langchain_embedding import SentenceTransformerEmbeddings
 from chunking import Chunker
 from pdfhandler import PdfHandler
@@ -7,9 +7,9 @@ from langchain_core.documents import Document
 from typing import Iterable
 from langchain_chroma import Chroma
 
-sentence_embeddingfn = SentenceTransformerEmbeddingFunction()
+
 # sentence_embedding_langchain = SentenceTransformerEmbeddings()
-vectordb = createVectorDb("test", embeddingfn=sentence_embeddingfn)
+vectordb = VectorDB("test", "./chromadb")
 
 chunker = Chunker()
 docs:Iterable[Document] = PdfHandler().extract_docs("test-Andrew_NG.pdf", "test.pdf")

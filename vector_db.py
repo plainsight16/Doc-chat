@@ -1,6 +1,7 @@
 import chromadb
 import chromadb.utils.embedding_functions as embedding_functions
 from chromadb.api.types import EmbeddingFunction, QueryResult
+from embedding import SentenceTransformerEmbeddingFunction
 from dotenv import load_dotenv, find_dotenv
 import os
 
@@ -8,21 +9,13 @@ _ = load_dotenv(find_dotenv())
 
 
 class VectorDB():
-    huggingface_ef = embedding_functions.HuggingFaceEmbeddingFunction(
-        api_key=os.getenv("HF_TOKEN"),
-        model_name="sentence-transformers/all-MiniLM-L6-v2"
-    )
-    def __init__(self, collection_name:str, path:str, embeddingfn:EmbeddingFunction | None):
+    def __init__(self, collection_name:str, path:str):
         self.chroma_client = chromadb.PersistentClient(path)
-        if embeddingfn:
-            self.collection = self.chroma_client.get_or_create_collection(
-                name=collection_name, 
-                embedding_function=embeddingfn
-            )
-        else:
-            self.collection = self.chroma_client.get_or_create_collection(
-                name=collection_name
-            ) 
+        self.embeddingfn = SentenceTransformerEmbeddingFunction() 
+        self.collection = self.chroma_client.get_or_create_collection(
+            name=collection_name, 
+            embedding_function=self.embeddingfn
+        )
     
     def _add_documents(self, docs:list[str], metadatas=None):
         self.collection.add(
@@ -39,8 +32,3 @@ class VectorDB():
         if results and results['documents']:
             return results['documents'][0]
         return []
-
-
-def createVectorDb(collection_name:str="my_collection", path:str="./chromadb", embeddingfn:EmbeddingFunction| None=None) -> VectorDB: 
-    vectordb = VectorDB(collection_name, path, embeddingfn)
-    return vectordb
