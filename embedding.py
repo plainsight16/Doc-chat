@@ -8,7 +8,7 @@ from chromadb.api.types import EmbeddingFunction, Embeddings, Documents
 
 class SentenceTransformerEmbeddingFunction(EmbeddingFunction):
     def __init__(self, model_name:str="all-MiniLM-L6-v2"):
-        self.model = SentenceTransformer(model_name)
+        self.model = SentenceTransformer(model_name, local_files_only=True)
     
 
     def __call__(self, input:Documents) -> Embeddings:
