@@ -13,15 +13,13 @@ vectordb = VectorDB("test", "./chromadb")
 
 chunker = Chunker()
 docs:Iterable[Document] = PdfHandler().extract_docs("test-Andrew_NG.pdf", "test.pdf")
-chunker.chunk_docs(docs)
+doc_chunks = chunker.chunk_docs(docs)
 
-texts: list[str] = chunker.get_texts()
-metadatas = chunker.get_metadatas()
-vectordb._add_documents(texts, metadatas)
+vectordb._add_documents(doc_chunks)
 
 
 if __name__ == "__main__":
-    print(vectordb.query(["what is an optimiser"]))
+    print(vectordb.query("what is an optimiser"))
     
     # texts = [
     # """The Amanita phalloides has a large and imposing epigeous (aboveground) fruiting body (basidiocarp).""",

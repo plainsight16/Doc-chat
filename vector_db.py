@@ -1,29 +1,25 @@
 import chromadb
 from chromadb.api.types import QueryResult
-from embedding import SentenceTransformerEmbeddingFunction
+from langchain_embedding import SentenceTransformerEmbeddings
+from langchain_core.documents import Document
+from langchain_chroma import Chroma
 
 
 class VectorDB():
     def __init__(self, collection_name:str, path:str):
-        self.chroma_client = chromadb.PersistentClient(path)
-        self.embeddingfn = SentenceTransformerEmbeddingFunction() 
-        self.collection = self.chroma_client.get_or_create_collection(
-            name=collection_name, 
-            embedding_function=self.embeddingfn
+        self.chroma_client = chromadb.PersistentClient(path) 
+        self.collection = Chroma(
+            collection_name=collection_name,
+            embedding_function=SentenceTransformerEmbeddings(),
+            persist_directory=path
         )
     
-    def _add_documents(self, docs:list[str], metadatas=None):
-        self.collection.add(
-            ids=[str(i) for i in range(len(docs))],
-            metadatas=metadatas,
-            documents=docs
-        )
+    def _add_documents(self, docs:list[Document]):
+        self.collection.add_documents(docs)
     
-    def query(self, query_stmt:list[str], n_result:int=2) -> list[str]:
-        results:QueryResult = self.collection.query(
-            query_texts=query_stmt,
-            n_results=n_result
-        )
-        if results and results['documents']:
-            return results['documents'][0]
+    def query(self, query_stmt:str, n_result:int=2) -> list[str]:
+        result:list[Document] = self.collection.similarity_search(query_stmt, n_result)
+        if result:
+            returnStr = [doc.page_content for doc in result]
+            return returnStr
         return []

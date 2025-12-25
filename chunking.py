@@ -11,8 +11,9 @@ class Chunker():
         )
         self.chunks: list[Document] | None = None
 
-    def chunk_docs(self, docs:Iterable[Document]):
+    def chunk_docs(self, docs:Iterable[Document]) -> list[Document]:
         self.chunks = self.text_splitter.split_documents(docs)
+        return self.chunks
     
     def get_texts(self) -> list[str]:
         if not self.chunks:
