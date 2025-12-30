@@ -6,7 +6,7 @@ from langchain_chroma import Chroma
 
 
 class VectorDB():
-    def __init__(self, collection_name:str, path:str):
+    def __init__(self, collection_name:str, path:str="./chromadb"):
         self.chroma_client = chromadb.PersistentClient(path) 
         self.collection = Chroma(
             collection_name=collection_name,
@@ -17,9 +17,9 @@ class VectorDB():
     def _add_documents(self, docs:list[Document]):
         self.collection.add_documents(docs)
     
-    def query(self, query_stmt:str, n_result:int=2) -> list[str]:
+    def similarity_search(self, query_stmt:str, n_result:int=2) -> list[str]:
         result:list[Document] = self.collection.similarity_search(query_stmt, n_result)
         if result:
-            returnStr = [doc.page_content for doc in result]
-            return returnStr
+            return_str = [doc.page_content for doc in result]
+            return return_str
         return []

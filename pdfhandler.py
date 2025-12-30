@@ -12,7 +12,7 @@ class PdfHandler():
             if not pdf_file.exists():
                 raise FileNotFoundError("No pdf found at this path")
             
-            if not pdf_file.suffix.lower() == ".pdf":
+            if pdf_file.suffix.lower() != ".pdf":
                 raise ValueError("File must be a pdf file")
             docs.extend(PyPDFLoader(pdf_file).load())
         return docs
