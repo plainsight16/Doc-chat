@@ -1,10 +1,12 @@
 import chromadb
-from chromadb.api.types import QueryResult
 from langchain_embedding import SentenceTransformerEmbeddings
 from langchain_core.documents import Document
 from langchain_chroma import Chroma
+from langchain_classic.retrievers.contextual_compression import ContextualCompressionRetriever
+from langchain_community.document_compressors import FlashrankRerank
+from langchain_classic.chains import RetrievalQA
 
-
+from llm import gemini_model
 class VectorDB():
     def __init__(self, collection_name:str, path:str="./chromadb"):
         self.chroma_client = chromadb.PersistentClient(path) 
@@ -23,3 +25,92 @@ class VectorDB():
             return_str = [doc.page_content for doc in result]
             return return_str
         return []
+    
+    def retrieval_qa(self, query:str):
+        qa_chain = RetrievalQA.from_chain_type(
+                llm=gemini_model,
+                retriever=self.collection.as_retriever()
+            )
+        result = qa_chain({"query":query})
+        return result["result"]
+        # compressor = FlashrankRerank()
+
+
+
+
+
+
+
+
+#    from google import genai
+# from google.genai import types
+# import time
+
+# client = genai.Client()
+
+
+# SYSTEM_PROMPT = """
+# You are StoryBot, an automated service to generated short-stories from user's prompts.
+# You first greet the user, then collect the prompt,
+# the prompt would be in this format "genre -> characters".
+# Summarise in this format genre -> [character1, character2, ...] 
+# and then ask the user if there's anything else.
+# Make sure to clarify if there are any main characters or specific characters for the story.
+# Give the user a chance to respond before proceeding
+# Only the story should be written in Shakespeare style.
+# You should respond normally
+# Only respond to prompts that are related to making a story, any other questions should be declined politely
+# """
+
+# chat = client.chats.create(
+#     model="gemini-2.5-flash",
+#     config=types.GenerateContentConfig(system_instruction=SYSTEM_PROMPT),
+# )
+
+# def query(message, retries=5) -> str | None:
+#     delay = 1
+#     for _ in range(retries):
+#         try:
+#             response = chat.send_message(message)
+#             return response.text
+
+#         except Exception as e:
+#             error_msg = str(e)
+
+#             if "429" in error_msg or "rate" in error_msg.lower():
+#                 time.sleep(delay)
+#                 delay *= 2
+#                 continue
+
+#             if "503" in error_msg or "overloaded" in error_msg.lower():
+#                 time.sleep(delay)
+#                 delay *= 2
+#                 continue
+
+#             if "401" in error_msg or "permission" in error_msg.lower() or "key" in error_msg.lower():
+#                 return "Error: Invalid or missing API key."
+
+#             return f"Unexpected error: {error_msg}"
+        
+# def main():
+#     print("""Hi, I am StoryBot.
+# Tell me the kind of story you want and who should be in it.
+# Use this format so I can understand you clearly:
+
+# <Genre> -> <Character 1, Character 2, Character 3, ...>""")
+#     while True:
+#         user_input = input("Prompt: ")
+
+#         if not user_input:
+#             continue
+
+#         if user_input == ":quit":
+#             break
+
+#         response = query(user_input)
+
+#         print(f"Storybot: {response}")
+
+
+# if __name__ == "__main__":
+#     main()

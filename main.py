@@ -39,7 +39,7 @@ def query(text:str):
 
 
 if __name__ == "__main__":
-    # ingest()
+    ingest()
     query("What is Optimisation")
 
     
