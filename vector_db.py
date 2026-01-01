@@ -35,7 +35,7 @@ class VectorDB():
                 retriever=self.collection.as_retriever(),
                 return_source_documents=True
             )
-        result = qa_chain({"query":query})
+        result = qa_chain.invoke({"query":query})
         return result["result"]
         # compressor = FlashrankRerank()
     
@@ -52,10 +52,12 @@ class VectorDB():
             llm=gemini_model,
             retriever=self.collection.as_retriever(),
             return_source_documents=True,
-            chain_type_kwargs={"prompt": QA_CHAIN_PROMPT}
+            chain_type = "refine",
+            # chain_type_kwargs={"prompt": QA_CHAIN_PROMPT}
         )
-        result = qa_chain({"query": query})
-        return result["source_documents"][0]
+        result = qa_chain.invoke({"query": query})
+        # return result["source_documents"][0]
+        return result["result"]
 
 
 
