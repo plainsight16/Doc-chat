@@ -5,8 +5,11 @@ from langchain_chroma import Chroma
 from langchain_classic.retrievers.contextual_compression import ContextualCompressionRetriever
 from langchain_community.document_compressors import FlashrankRerank
 from langchain_classic.chains import RetrievalQA
+from langchain_core.prompts import PromptTemplate
 
 from llm import gemini_model
+
+
 class VectorDB():
     def __init__(self, collection_name:str, path:str="./chromadb"):
         self.chroma_client = chromadb.PersistentClient(path) 
@@ -29,11 +32,30 @@ class VectorDB():
     def retrieval_qa(self, query:str):
         qa_chain = RetrievalQA.from_chain_type(
                 llm=gemini_model,
-                retriever=self.collection.as_retriever()
+                retriever=self.collection.as_retriever(),
+                return_source_documents=True
             )
         result = qa_chain({"query":query})
         return result["result"]
         # compressor = FlashrankRerank()
+    
+    def retrieval_from_prompts(self, query:str):
+        template = '''Use the following context to answer the question at the end.
+          If you don't know the answer just say you don't know, don't try to make up an answer.
+          Use three sentences maximum. Keep the answer as concise as possible.
+          {context}
+          Question: {question}
+          Helpful Answer:
+          '''
+        QA_CHAIN_PROMPT = PromptTemplate.from_template(template)
+        qa_chain = RetrievalQA.from_chain_type(
+            llm=gemini_model,
+            retriever=self.collection.as_retriever(),
+            return_source_documents=True,
+            chain_type_kwargs={"prompt": QA_CHAIN_PROMPT}
+        )
+        result = qa_chain({"query": query})
+        return result["source_documents"][0]
 
 
 
