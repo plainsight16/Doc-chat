@@ -12,7 +12,11 @@ if __name__ == "__main__":
     # rag.ingest()
     # print(rag.query("What is Optimisation"))
     # print(rag.retrieval_qa("What does the text say"))
-    print(rag.retrieval_with_prompt_temp("is probability a class topic?"))
+    # print(rag.retrieval_with_prompt_temp("is probability a class topic?"))
+    while True:
+        user_input = input("Enter query: ")
+        if user_input in ["quit", "k", "cancel"]: break
+        print(rag.retrieval_convo(user_input))
 
     
     # texts = [

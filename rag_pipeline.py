@@ -36,3 +36,6 @@ class RAGPipeline:
     
     def retrieval_with_prompt_temp(self,  query:str):
         return self.vectordb.retrieval_from_prompts(query)
+    
+    def retrieval_convo(self, query:str):
+        return self.vectordb.convo(query)

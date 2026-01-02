@@ -4,8 +4,9 @@ from langchain_core.documents import Document
 from langchain_chroma import Chroma
 from langchain_classic.retrievers.contextual_compression import ContextualCompressionRetriever
 from langchain_community.document_compressors import FlashrankRerank
-from langchain_classic.chains import RetrievalQA
+from langchain_classic.chains import RetrievalQA, ConversationalRetrievalChain
 from langchain_core.prompts import PromptTemplate
+from langchain_classic.memory import ConversationBufferMemory
 
 from llm import gemini_model
 
@@ -58,6 +59,20 @@ class VectorDB():
         result = qa_chain.invoke({"query": query})
         # return result["source_documents"][0]
         return result["result"]
+    
+    def convo(self, query:str):
+        memory = ConversationBufferMemory(
+            memory_key="chat_history",
+            return_messages=True
+        )
+        qa_chain = ConversationalRetrievalChain.from_llm(
+            llm = gemini_model,
+            retriever = self.collection.as_retriever(),
+            memory=memory
+        )
+        result = qa_chain.invoke({"question": query})
+        return result["answer"]
+        
 
 
 
