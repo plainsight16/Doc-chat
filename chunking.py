@@ -24,4 +24,3 @@ class Chunker():
         if not self.chunks:
             raise RuntimeError("No Chunks created")
         return [chunk.metadata for chunk in self.chunks]
-    

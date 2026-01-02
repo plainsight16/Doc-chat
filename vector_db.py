@@ -19,6 +19,10 @@ class VectorDB():
             embedding_function=SentenceTransformerEmbeddings(),
             persist_directory=path
         )
+        self.memory = ConversationBufferMemory(
+            memory_key="chat_history",
+            return_messages=True
+        )
     
     def _add_documents(self, docs:list[Document]):
         self.collection.add_documents(docs)
@@ -61,14 +65,11 @@ class VectorDB():
         return result["result"]
     
     def convo(self, query:str):
-        memory = ConversationBufferMemory(
-            memory_key="chat_history",
-            return_messages=True
-        )
+        
         qa_chain = ConversationalRetrievalChain.from_llm(
             llm = gemini_model,
             retriever = self.collection.as_retriever(),
-            memory=memory
+            memory=self.memory
         )
         result = qa_chain.invoke({"question": query})
         return result["answer"]
