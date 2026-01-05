@@ -65,7 +65,6 @@ class VectorDB():
         return result["result"]
     
     def convo(self, query:str):
-        
         qa_chain = ConversationalRetrievalChain.from_llm(
             llm = gemini_model,
             retriever = self.collection.as_retriever(),
