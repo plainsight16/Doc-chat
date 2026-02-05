@@ -24,9 +24,29 @@ if prompt := st.chat_input("What's up?"):
     
     st.session_state.messages.append({"role": "user", "content": prompt})
 
-    response = rag.retrieval_convo(prompt)
+    response = rag.smart_query(prompt)
     with st.chat_message("assistant"):
         st.markdown(response)
 
     st.session_state.messages.append({"role": "assistant", "content": response})
 
+
+# File uploader widget
+uploaded_file = st.file_uploader("Choose a file", type=["pdf"])
+
+if uploaded_file:
+    # Display details about the uploaded file
+    st.write("Filename:", uploaded_file.name)
+    st.write("File type:", uploaded_file.type)
+
+    # Process the file based on its type
+    file_type = uploaded_file.type
+    if file_type == "application/pdf":
+        st.success("PDF uploaded successfully.")
+    else:
+        st.error("Unsupported file type uploaded.")
+    
+    path = f"./docs/{uploaded_file.name}"
+    with open(path, "wb") as f:
+        f.write(uploaded_file.getbuffer())
+    rag.ingest_custom(path)

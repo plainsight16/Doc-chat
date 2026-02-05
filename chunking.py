@@ -4,7 +4,7 @@ from langchain_core.documents import Document
 
 
 class Chunker():
-    def __init__(self, chunkSize:int=150, chunkOverlap:int=15):
+    def __init__(self, chunkSize:int=800, chunkOverlap:int=150):
         self.text_splitter = RecursiveCharacterTextSplitter(
         chunk_size=chunkSize,
         chunk_overlap=chunkOverlap
